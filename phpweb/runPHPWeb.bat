@@ -1,0 +1,2 @@
+cd php
+.\php -S localhost:9000 -t ..\www\

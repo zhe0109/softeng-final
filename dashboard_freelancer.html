@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pangolin 接案人平台</title>
+<style>
+/* ===== 背景設定 ===== */
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: url("https://globalvirtuoso.com/wp-content/uploads/2021/12/iStock-1299652948.jpg") no-repeat center center fixed;
+  background-size: cover;
+  margin: 0;
+  text-align: center;
+  color: white;
+  position: relative;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,10,25,0.55), rgba(0,0,0,0.65));
+  backdrop-filter: blur(4px);
+  z-index: 0;
+}
+
+/* ===== 主容器 ===== */
+.container {
+  position: relative;
+  z-index: 2;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  backdrop-filter: blur(15px);
+  border-radius: 18px;
+  width: 85%;
+  max-width: 900px;
+  margin: 80px auto;
+  padding: 40px 50px;
+  box-shadow: 0 0 25px rgba(0,255,255,0.15);
+  animation: floatBox 6s ease-in-out infinite;
+}
+@keyframes floatBox {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* ===== 標題 ===== */
+h2 {
+  font-size: 40px;
+  color: #e9ffff;
+  text-shadow: 0 0 20px rgba(0,255,255,0.7);
+  margin-bottom: 10px;
+}
+#welcome-msg {
+  color: #c8f7f9;
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+/* ===== Tabs ===== */
+.tab {
+  margin: 10px;
+  padding: 10px 22px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 25px;
+  cursor: pointer;
+  display: inline-block;
+  font-weight: bold;
+  color: #e0ffff;
+  transition: 0.3s;
+}
+.tab.active {
+  background: linear-gradient(135deg, #1d8aff, #12c8e3);
+  box-shadow: 0 0 10px rgba(18,200,227,0.5);
+  color: #fff;
+}
+.tab:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+/* ===== 卡片樣式 ===== */
+.card {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 18px;
+  margin: 12px 0;
+  border-radius: 12px;
+  text-align: left;
+  color: #f2fdfc;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+.card b { color: #bffcff; font-size: 18px; }
+
+/* ===== 狀態標籤 ===== */
+.status { font-weight: bold; }
+.status.completed { color: #71ff9d; }
+.status.rejected { color: #ff6c6c; }
+
+/* ===== 按鈕 ===== */
+button {
+  background: linear-gradient(135deg, #1d8aff, #12c8e3);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 6px;
+  box-shadow: 0 0 10px rgba(18,200,227,0.3);
+  transition: 0.3s;
+}
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 18px rgba(18,200,227,0.6);
+}
+
+/* ===== 下載連結 ===== */
+a.download-link {
+  text-decoration: none;
+  color: #89e0ff;
+  font-weight: bold;
+}
+a.download-link:hover {
+  text-decoration: underline;
+  color: #b0f9ff;
+}
+
+/* ===== 登出按鈕 ===== */
+.logout-btn {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 10px;
+  padding: 8px 20px;
+  color: #fff;
+  margin-top: 25px;
+}
+.logout-btn:hover {
+  background: rgba(255,255,255,0.25);
+}
+hr {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.25);
+  margin: 25px 0;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>💼 歡迎來到接案人平台</h2>
+  <p id="welcome-msg">(載入中...)</p>
+  <hr>
+
+  <div>
+    <span class="tab active" id="tab-available" onclick="showTab('available')">📄 可投標專案</span>
+    <span class="tab" id="tab-my" onclick="showTab('my')">📑 我的投標</span>
+    <span class="tab" id="tab-history" onclick="showTab('history')">⏱ 歷史專案</span>
+  </div>
+
+  <div id="section-available">
+    <div id="available-list">（讀取中...）</div>
+  </div>
+
+  <div id="section-my" style="display:none;">
+    <div id="my-bids">（讀取中...）</div>
+  </div>
+
+  <div id="section-history" style="display:none;">
+    <div id="history-list">（讀取中...）</div>
+  </div>
+
+  <hr>
+  <button class="logout-btn" onclick="logout()">登出</button>
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000/api";
+const userData = JSON.parse(localStorage.getItem("pangolin_user"));
+if (!userData) {
+  alert("尚未登入，請返回登入頁面");
+  window.location.href = "index.html";
+}
+document.getElementById("welcome-msg").innerText = `您好，${userData.username}（接案人）`;
+
+function showTab(tab) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll("div[id^='section-']").forEach(s => s.style.display = "none");
+  document.getElementById(`tab-${tab}`).classList.add("active");
+  document.getElementById(`section-${tab}`).style.display = "block";
+
+  if (tab === "available") loadAvailable();
+  if (tab === "my") loadMyBids();
+  if (tab === "history") loadHistory();
+}
+
+// ===== 可投標專案 =====
+async function loadAvailable() {
+  const res = await fetch(`${API_BASE}/projects/available`);
+  const data = await res.json();
+  const container = document.getElementById("available-list");
+
+  if (!res.ok || data.length === 0) {
+    container.innerHTML = "目前沒有可投標的專案";
+    return;
+  }
+
+  container.innerHTML = data.map(p => `
+    <div class="card">
+      <b>${p.title}</b><br>
+      <small>${p.description}</small><br>
+      狀態：${p.status}<br>
+      <button onclick="bid(${p.project_id})">📝 投標</button>
+    </div>
+  `).join("");
+}
+
+// ===== 我的投標 =====
+async function loadMyBids() {
+  const res = await fetch(`${API_BASE}/bids/my?username=${userData.username}`);
+  const bids = await res.json();
+  const container = document.getElementById("my-bids");
+
+  if (!res.ok || bids.length === 0) {
+    container.innerHTML = "目前沒有投標紀錄";
+    return;
+  }
+
+  container.innerHTML = bids.map(b => {
+    let html = `
+      <div class="card">
+        <b>專案 #${b.project_id}</b><br>
+        💰 金額：$${b.price}<br>
+        💬 留言：${b.message || "（無）"}<br>
+        狀態：${b.status}<br>
+    `;
+    if (b.status === "awarded") {
+      html += `
+        <p class="status">✅ 您已中標！</p>
+        <input type="file" id="file_${b.project_id}" /><br>
+        <button onclick="uploadFile(${b.project_id})">📤 上傳結案檔案</button>
+      `;
+    } else if (b.status === "submitted") {
+      html += `<p>📄 已提交結案檔案，等待雇主審核中。</p>`;
+    } else if (b.status === "completed") {
+      html += `<p class="status completed">✅ 專案已結案，感謝您的合作！</p>`;
+    } else if (b.status === "rejected") {
+      html += `<p class="status rejected">❌ 結案被退回，請聯繫雇主。</p>`;
+    }
+    html += `</div>`;
+    return html;
+  }).join("");
+}
+
+// ===== 歷史專案 =====
+async function loadHistory() {
+  const res = await fetch(`${API_BASE}/bids/my?username=${userData.username}`);
+  const data = await res.json();
+  const container = document.getElementById("history-list");
+  const history = data.filter(b => b.status === "completed" || b.status === "rejected");
+
+  if (history.length === 0) {
+    container.innerHTML = "目前沒有歷史專案";
+    return;
+  }
+
+  container.innerHTML = history.map(h => {
+    const fileName = h.submission_file ? h.submission_file : null;
+    const encodedFile = fileName ? encodeURIComponent(fileName) : null;
+    const fileUrl = encodedFile ? `${API_BASE}/projects/download/${encodedFile}` : null;
+
+    return `
+      <div class="card">
+        <b>專案 #${h.project_id}</b><br>
+        報價：$${h.price}<br>
+        狀態：${h.status}<br>
+        ${
+          fileUrl
+            ? `<a class="download-link" href="${fileUrl}" target="_blank">📥 下載結案檔案（自動報告）</a>`
+            : `<p style="color:red;">⚠️ 結案檔案未提供</p>`
+        }
+      </div>
+    `;
+  }).join("");
+}
+
+// ===== 上傳結案檔案 =====
+async function uploadFile(projectId) {
+  const fileInput = document.getElementById(`file_${projectId}`);
+  if (!fileInput.files.length) {
+    alert("請先選擇檔案！");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+  const res = await fetch(`${API_BASE}/projects/submit/${projectId}?username=${userData.username}`, {
+    method: "POST",
+    body: formData
+  });
+  const result = await res.json();
+  alert(result.msg || result.detail);
+  loadMyBids();
+}
+
+async function bid(projectId) {
+  const price = prompt("請輸入報價金額（數字）：");
+  if (!price) return;
+  const message = prompt("請輸入留言（可留空）：");
+  const res = await fetch(`${API_BASE}/bids/create`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      project_id: projectId,
+      price: parseFloat(price),
+      message,
+      username: userData.username
+    })
+  });
+  const result = await res.json();
+  alert(result.msg || result.detail);
+  loadMyBids();
+}
+
+function logout() {
+  localStorage.removeItem("pangolin_user");
+  window.location.href = "index.html";
+}
+
+loadAvailable();
+</script>
+</body>
+</html>

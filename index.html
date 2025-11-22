@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工作委託平台 登入 / 註冊</title>
+<style>
+/* ===== 背景 ===== */
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: "Microsoft JhengHei", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  background: url("https://globalvirtuoso.com/wp-content/uploads/2021/12/iStock-1299652948.jpg") no-repeat center center fixed;
+  background-size: cover;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 柔光遮罩 */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,10,25,0.55), rgba(0,0,0,0.65));
+  backdrop-filter: blur(2px);
+  z-index: 0;
+}
+
+/* ===== 標題 ===== */
+.header {
+  position: absolute;
+  top: 40px; /* ✅ 再往上移 */
+  text-align: center;
+  width: 100%;
+  z-index: 3;
+  animation: fadeInDown 1.5s ease-out;
+}
+
+.header h1 {
+  font-size: 72px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: #e9ffff;
+  text-shadow: 0 0 25px rgba(0,255,255,0.8), 0 0 50px rgba(0,200,255,0.4);
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+  from { text-shadow: 0 0 18px #77e0ff, 0 0 28px #44aaff; }
+  to { text-shadow: 0 0 35px #99f8ff, 0 0 50px #55ccff; }
+}
+
+/* ===== 登入框容器 ===== */
+.container {
+  position: relative;
+  z-index: 2;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.3);
+  backdrop-filter: blur(15px);
+  border-radius: 18px;
+  width: 420px;
+  padding: 50px 60px;
+  box-shadow: 0 0 30px rgba(0,255,240,0.15);
+  animation: floatBox 6s ease-in-out infinite;
+  margin-top: 160px; /* ✅ 與上方標題距離更自然 */
+  text-align: center;
+}
+
+@keyframes floatBox {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* ===== 副標題放進登入框內同步浮動 ===== */
+.subtitle {
+  font-size: 18px;
+  color: #f3faff;
+  margin-bottom: 35px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+/* ===== 登入內容 ===== */
+h2 {
+  text-align: center;
+  font-size: 26px;
+  margin-bottom: 28px;
+  color: #dffcff;
+}
+
+label {
+  display: block;
+  text-align: left;
+  font-weight: bold;
+  margin-top: 12px;
+  color: #e3faff;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.9);
+  font-size: 15px;
+  color: #333;
+}
+
+button {
+  margin-top: 25px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-weight: bold;
+  font-size: 17px;
+  background: linear-gradient(135deg, #1d8aff, #12c8e3);
+  box-shadow: 0 0 15px rgba(18,200,227,0.4);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #17a2ff, #0ecfd5);
+  transform: scale(1.04);
+}
+
+/* ===== 底部連結與訊息 ===== */
+.switch {
+  margin-top: 18px;
+  color: #dffcff;
+  text-align: center;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.switch:hover { color: #ffffff; }
+
+.msg {
+  margin-top: 12px;
+  color: #ffda85;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* 淡入動畫 */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+  <div class="header">
+    <h1>工作委託平台</h1>
+  </div>
+
+  <div class="container">
+    <!-- ✅ 副標題整合到方框內，與動畫一致 -->
+    <div class="subtitle">讓每個專案，成就雙方的成功</div>
+
+    <h2 id="form-title">登入系統</h2>
+
+    <div id="login-form">
+      <label>帳號：</label>
+      <input type="text" id="login-username" placeholder="輸入帳號">
+      <label>密碼：</label>
+      <input type="password" id="login-password" placeholder="輸入密碼">
+      <button onclick="login()">登入</button>
+      <div class="switch" onclick="switchToRegister()">沒有帳號？點我註冊</div>
+    </div>
+
+    <div id="register-form" style="display:none;">
+      <label>帳號：</label>
+      <input type="text" id="reg-username" placeholder="輸入新帳號">
+      <label>密碼：</label>
+      <input type="password" id="reg-password" placeholder="輸入密碼">
+      <label>角色：</label>
+      <select id="reg-role">
+        <option value="employer">雇主</option>
+        <option value="freelancer">接案人</option>
+      </select>
+      <button onclick="register()">註冊並登入</button>
+      <div class="switch" onclick="switchToLogin()">已有帳號？返回登入</div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000/api/auth";
+localStorage.removeItem("pangolin_user");
+
+function switchToRegister() {
+  document.getElementById("login-form").style.display = "none";
+  document.getElementById("register-form").style.display = "block";
+  document.getElementById("form-title").innerText = "註冊帳號";
+  document.getElementById("msg").innerText = "";
+}
+
+function switchToLogin() {
+  document.getElementById("login-form").style.display = "block";
+  document.getElementById("register-form").style.display = "none";
+  document.getElementById("form-title").innerText = "登入系統";
+  document.getElementById("msg").innerText = "";
+}
+
+async function login() {
+  const username = document.getElementById("login-username").value.trim();
+  const password = document.getElementById("login-password").value.trim();
+  if (!username || !password) return showMsg("請輸入帳號與密碼");
+
+  try {
+    const res = await fetch(`${API_BASE}/login`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showMsg("登入成功 🎉");
+      localStorage.setItem("pangolin_user", JSON.stringify(data));
+      setTimeout(() => {
+        window.location.href = data.user_role === "employer"
+          ? "dashboard_employer.html"
+          : "dashboard_freelancer.html";
+      }, 800);
+    } else showMsg(data.detail || "登入失敗");
+  } catch {
+    showMsg("⚠️ 無法連線至伺服器");
+  }
+}
+
+async function register() {
+  const username = document.getElementById("reg-username").value.trim();
+  const password = document.getElementById("reg-password").value.trim();
+  const role = document.getElementById("reg-role").value;
+  if (!username || !password) return showMsg("請輸入完整資料");
+
+  try {
+    const res = await fetch(`${API_BASE}/register`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ username, password, role }),
+    });
+    const data = await res.json();
+    if (!res.ok) return showMsg(data.detail || "註冊失敗");
+    showMsg("註冊成功，正在自動登入...");
+    setTimeout(() => loginAfterRegister(username, password), 1000);
+  } catch {
+    showMsg("伺服器連線錯誤");
+  }
+}
+
+async function loginAfterRegister(username, password) {
+  const res = await fetch(`${API_BASE}/login`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ username, password }),
+  });
+  const data = await res.json();
+  if (res.ok) {
+    localStorage.setItem("pangolin_user", JSON.stringify(data));
+    window.location.href = data.user_role === "employer"
+      ? "dashboard_employer.html"
+      : "dashboard_freelancer.html";
+  } else showMsg("自動登入失敗，請手動登入");
+}
+
+function showMsg(t){ document.getElementById("msg").innerText = t; }
+</script>
+</body>
+</html>
+
+
